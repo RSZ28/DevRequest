@@ -1,0 +1,285 @@
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <style>
+            body{
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                font-size: 11pt;
+                user-select:  text;
+            }
+
+            footer, a{
+                user-select: none;
+            }
+
+            textarea{
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                font-size: 11pt;
+            }
+
+            .reloj{
+                font-size: 15px;
+                font-family: 'Segoe UI', sans-serif;
+                margin: 11px 0;
+            }
+
+            .tab-buttons {
+            display: flex;
+            margin-bottom: 10px;
+            }
+
+            .subtab-buttons {
+            display: flex;
+            margin-bottom: 10px;
+            }
+
+            .generated-text{                
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                font-size: 11pt;
+                user-select: text;
+                border: 1px solid #ccc;
+                padding: 10px;
+                cursor: text;
+            }
+
+            .generated-link a {
+                user-select: text; /* Asegura que los enlaces también puedan seleccionarse */
+                color: blue;
+                text-decoration: underline;            
+            }
+
+            .generated-link a:focus {
+                outline: none;
+            }
+
+            .tab-buttons button {
+            padding: 10px 20px;
+            border: 1px solid #ccc;
+            background-color: #eee;
+            cursor: pointer;
+            margin-right: 5px;
+            }
+
+            .subtab-buttons button {
+            padding: 10px 20px;
+            border: 1px solid #ccc;
+            background-color: #eee;
+            cursor: pointer;
+            margin-right: 5px;
+            }
+
+            .tab-buttons button.active {
+            background-color: #ddd;
+            font-weight: bold;
+            }
+
+            .subtab-buttons button.active {
+            background-color: #ddd;
+            font-weight: bold;
+            }
+
+            .tab-content {
+            display: none;
+            border: 1px solid #ccc;
+            padding: 15px;
+            }
+
+            .subtab-content {
+            display: none;            
+            padding: 15px;
+            }
+
+            .tab-content.active {
+            display: block;
+            }
+
+            .subtab-content.active {
+            display: block;
+            }
+
+            .texto-copiable {
+                border: 1px solid #ccc;
+                padding: 10px;
+                width: fit-content;
+                user-select: text; /* permite seleccionar el texto */
+            }
+
+        </style>
+        <title>Device Request</title>        
+        <link rel="stylesheet" href="style.css">
+        <script>
+            let devices = [];
+            async function GetDevices(){
+                //const url = 'https://raw.githubusercontent.com/RSZ28/Templates_Content/refs/heads/main/Templates_Content.json';
+
+                try{
+                    const rsp = await fetch("http://localhost:3000/devices");//"https://templatesapi-awgkb6azg4a8dcdm.centralus-01.azurewebsites.net/list");
+                    if(!rsp.ok) throw new Error('Download Error');
+
+                    const txt = await rsp.json();
+
+                    console.log(txt);
+
+                    txt.forEach(i => {
+                        if(devices.length !== 0){
+                            if(devices.find(j => j.title === i.title)) devices[devices.findIndex(j => j.title === i.title)].devStatus = i.devStatus;
+                            else devices.push(i);
+                        }
+                        else devices.push(i);
+                    });
+
+                    if(devices.length !== 0){
+                        dlt = [];
+                        devices.forEach(i => {
+                            if(!txt.find(j => j.title === i.title)) dlt.push(i);
+                        });
+                        dlt.forEach(d => devices.splice(d));
+                    }
+
+                } catch(error){
+                    console.error('Error: ',error);
+                }                
+            }
+
+            function updateDevices(){
+                
+            }
+            
+            async function getHolyDays(){
+
+                try{
+                    const rsp = await fetch("https://templatesapi-awgkb6azg4a8dcdm.centralus-01.azurewebsites.net/list");
+                    if(!rsp.ok) throw new Error('Download Error');
+
+                    const txt = await rsp.json();
+                    var template = "";
+
+                    const HDCont = document.getElementById("HDContainer");
+                    HDs = [];
+                   
+                    txt.forEach(i => {
+                        if(i.title.includes("FU_HD")){
+                            HDs.push(i);
+                        }
+                    });
+
+                    if(createdHD.length !== 0){
+                        dlt = [];
+                        createdHD.forEach(i => {
+                            if(!HDs.find(h => i === h.title)) dlt.push(i);
+                        });
+                        dlt.forEach(i => {
+                            document.getElementById("CNT_"+i).remove();
+                            createdHD.splice(i);
+                        });
+                        if(createdHD.length === 0){
+                            //document.getElementById("ospButton").classList.add('active');
+                            //document.getElementById("fHD").classList.remove('active');
+                            //document.getElementById("f2").classList.remove('active');
+                            //document.getElementById("osp").classList.add('active');
+                        }
+                    }
+
+                    if(HDs.length > 0){
+                        HDs.forEach(f =>{
+                            if(createdHD.length !== 0){
+                                if(!createdHD.find(i => i === f.title)){
+                                    cnt = document.createElement("div");
+                                    cnt.id = "CNT_"+f.title;
+                                    rd = document.createElement("input");
+                                    rd.type = "radio";
+                                    rd.name = "FU_HD";
+                                    rd.value = f.title;
+                                    cnt.appendChild(rd);
+                                    lbl = document.createElement("label");
+                                    lbl.for = f.title;
+                                    lbl.innerHTML = f.displayName;
+                                    cnt.appendChild(lbl);
+                                    HDCont.appendChild(cnt);
+                                    createdHD.push(f.title);
+                                }
+                            }
+                            else{
+                                cnt = document.createElement("div");
+                                cnt.id = "CNT_"+f.title;
+                                rd = document.createElement("input");
+                                rd.type = "radio";
+                                rd.name = "FU_HD";
+                                rd.value = f.title;
+                                cnt.appendChild(rd);
+                                lbl = document.createElement("label");
+                                lbl.for = f.title;
+                                lbl.innerHTML = f.displayName;
+                                cnt.appendChild(lbl);
+                                HDCont.appendChild(cnt);
+                                createdHD.push(f.title);
+                            }
+                            
+                        });
+                    }
+
+                } catch(error){
+                    console.error('Error: ',error);
+                }
+            }
+
+            function checkAvailableHD(){
+                if(document.getElementById("HDContainer").childElementCount > 0) document.getElementById("fHD").style.display = "block";
+                else document.getElementById("fHD").style.display = "none";
+            }
+
+            document.addEventListener("DOMContentLoaded", function() {
+                //GetTemplates();
+                SetName();
+                function actualizarRelojes() {
+                let date = new Date();                
+                OSPDate.value = getLastContact().toISOString().split('T')[0];
+                let ahora;
+                const zonas = [
+                    { id: 'pst', zona: 'America/Los_Angeles', nombre: 'Pacific Standard Time (PST)' },
+                    { id: 'ast', zona: 'America/Puerto_Rico', nombre: 'Atlantic Standard Time (AST)' },
+                    { id: 'mst', zona: 'America/Denver', nombre: 'Mountain Standard Time (MST)' },
+                    { id: 'cst', zona: 'America/Chicago', nombre: 'Central Standar Time (CST)' },
+                    { id: 'est', zona: 'America/New_York', nombre: 'Easter Standard Time (EST)' },
+                    { id: 'nic', zona: 'America/Managua', nombre: 'Hora Nicaragua'},
+                    { id: 'chl', zona: 'America/Santiago', nombre:'Hora de Chile'},
+                    { id: 'col', zona: 'America/Bogota', nombre:'Hora de Colombia'},
+                ];
+
+                zonas.forEach(({ id, zona, nombre }) => {
+                    ahora = date.toLocaleTimeString('en-US', {
+                    timeZone: zona,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                    });
+                    document.getElementById(id).textContent = `${nombre}: ${ahora}`;
+                });                
+            }
+            setInterval(getHolyDays, 3000);
+            setInterval(checkAvailableHD, 3000);
+            ShowIM();
+            Look4Cases();
+            setInterval(actualizarRelojes, 1000);
+            actualizarRelojes();
+            });
+        </script>
+    </head>    
+    <body>
+        <h1>Intune Device Request</h1>
+        <fieldset style="display: block;">
+            <legend><b>Engineer Alias</b></legend>
+            <div>
+                <legend>Alias: <input id="eAlias" placeholder="Here goes your Alias" onchange="SetDate()"></legend>
+                <button onclick="GetDevices()">GetDev</button>
+            </div>
+        </fieldset>
+        
+        <fieldset>
+            <div id="devCont">
+
+            </div>
+        </fieldset>
+
+    </body>
+</html>
